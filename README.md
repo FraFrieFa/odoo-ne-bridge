@@ -18,7 +18,13 @@ this service, users signed in to NullEgress reach Odoo without a password.
 Settings → Users → NullEgress Sign-in maps each NullEgress user to the Odoo
 accounts they may use. With one account they land in Odoo directly; with
 several they get an account picker and a "Switch account" entry in the user
-menu. Unmapped users get the normal password login.
+menu.
+
+With single sign-on configured, NullEgress is the only way in: Odoo's
+password, passkey and API-key login, signup and password reset are off, and
+unmapped users see a "not linked" page. `ne_password_login = True` in the Odoo
+configuration (`services.odoo-test.passwordLogin`) brings the password login
+back for unmapped users. Without `ne_sso_secret` Odoo's login is unchanged.
 
 An Odoo session started this way is bound to the NullEgress session: every
 request must carry a fresh assertion from the same gateway session, or Odoo
@@ -30,6 +36,12 @@ are single-use.
 and binds it to the tunnel address only.
 
 ## Changelog
+
+### 19.0.2.3.0
+
+- With single sign-on configured, NullEgress is the only way into Odoo by
+  default: password, passkey and API-key login, signup and password reset are
+  disabled. `ne_password_login = True` restores the password login.
 
 ### 19.0.2.2.0
 

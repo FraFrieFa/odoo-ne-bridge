@@ -37,6 +37,12 @@ def assertion():
     return {"user": user, "nonce": nonce, "session": session, "ts": ts}
 
 
+def sso_only():
+    if not config.get("ne_sso_secret"):
+        return False
+    return str(config.get("ne_password_login") or "").strip().lower() not in ("1", "true", "yes", "on")
+
+
 def asserted_identity():
     claim = assertion()
     return claim and claim["user"]

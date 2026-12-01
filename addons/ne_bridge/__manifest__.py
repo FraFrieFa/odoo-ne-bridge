@@ -7,7 +7,7 @@
 # window.fetch / window.XMLHttpRequest globals.
 {
     "name": "NullEgress bridge",
-    "version": "19.0.2.2.0",
+    "version": "19.0.2.3.0",
     "summary": "Route Odoo's network through the NullEgress secure channel",
     "category": "Technical",
     "license": "LGPL-3",

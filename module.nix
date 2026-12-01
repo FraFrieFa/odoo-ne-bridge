@@ -18,7 +18,7 @@ let
     umask 077
     printf '[options]\n' > "$conf"
     ${lib.optionalString (cfg.ssoSecretFile != null) ''
-      printf 'ne_sso_secret = %s\nne_sso_service = %s\n' "$(cat "$CREDENTIALS_DIRECTORY/sso-secret")" ${lib.escapeShellArg cfg.ssoService} >> "$conf"
+      printf 'ne_sso_secret = %s\nne_sso_service = %s\nne_password_login = %s\n' "$(cat "$CREDENTIALS_DIRECTORY/sso-secret")" ${lib.escapeShellArg cfg.ssoService} ${if cfg.passwordLogin then "True" else "False"} >> "$conf"
     ''}
     exec ${odoo}/bin/odoo -c "$conf" ${common} -d ${cfg.database} --http-port=${toString cfg.httpPort} --http-interface=${listenAddress}
   '';
@@ -33,6 +33,11 @@ in
       type = lib.types.nullOr lib.types.path;
       default = null;
       description = "File with the secret shared with NullEgress (the gateway's ssoSecretFile for this service). Enables single sign-on from NullEgress.";
+    };
+    passwordLogin = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "With single sign-on enabled, also allow Odoo's own password, passkey and API-key login. Off by default: NullEgress is then the only way in.";
     };
     ssoService = lib.mkOption {
       type = lib.types.str;

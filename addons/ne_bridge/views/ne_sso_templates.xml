@@ -21,8 +21,20 @@
                     </button>
                 </form>
             </t>
-            <div class="text-center mt-3">
+            <div t-if="password_login" class="text-center mt-3">
                 <a href="/web/login?password_login=1" class="small text-muted">Sign in with a password instead</a>
+            </div>
+        </t>
+    </template>
+
+    <template id="sso_only" name="NullEgress-only sign-in">
+        <t t-call="web.login_layout">
+            <div class="text-center">
+                <h5 class="mb-2">Sign-in only through NullEgress</h5>
+                <p t-if="identity" class="text-muted small mb-0">
+                    The NullEgress user <b t-out="identity"/> is not linked to an Odoo account. Ask an administrator to link it.
+                </p>
+                <p t-else="" class="text-muted small mb-0">Open this service through NullEgress to sign in.</p>
             </div>
         </t>
     </template>

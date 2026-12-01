@@ -1,15 +1,25 @@
 import logging
 
+from werkzeug.exceptions import NotFound
+
 from odoo import api, models
 from odoo.http import request
 
-from .sso import accounts, assertion, asserted_identity
+from .sso import accounts, assertion, asserted_identity, sso_only
 
 _logger = logging.getLogger(__name__)
+
+PASSWORD_ROUTES = ("/web/signup", "/web/reset_password")
 
 
 class IrHttp(models.AbstractModel):
     _inherit = "ir.http"
+
+    @classmethod
+    def _pre_dispatch(cls, rule, args):
+        if sso_only() and request.httprequest.path in PASSWORD_ROUTES:
+            raise NotFound()
+        return super()._pre_dispatch(rule, args)
 
     @classmethod
     def _authenticate_explicit(cls, auth):
