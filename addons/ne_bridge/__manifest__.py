@@ -29,7 +29,7 @@
             # Then (module): patch Odoo's captured `browser` object, which binds
             # the globals once at its own module-eval time.
             "ne_bridge/static/src/ne_backend.js",
-            "ne_bridge/static/src/sso/switch_account.js",
+            "ne_bridge/static/src/sso/user_menu.js",
         ],
         # Login page: a plain IIFE that overrides the window globals and routes the
         # native login-form POST through NE. Loaded in the EAGER "minimal" bundle

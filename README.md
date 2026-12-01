@@ -35,6 +35,7 @@ and binds it to the tunnel address only.
 
 - Single sign-on from NullEgress, with account picker and account switching.
 - Odoo sessions started through single sign-on are bound to the NullEgress session.
+- "Log out" in the user menu signs out of NullEgress; the Odoo session ends with it.
 - The NixOS module takes `ssoSecretFile` and `tunnel`, and upgrades `ne_bridge`
   on start.
 
