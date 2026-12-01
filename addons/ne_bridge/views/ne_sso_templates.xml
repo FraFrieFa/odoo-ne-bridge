@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sso_picker" name="NullEgress account picker">
+        <t t-call="web.login_layout">
+            <div class="mb-3 text-center">
+                <h5 class="mb-1">Choose an account</h5>
+                <small class="text-muted">Signed in to NullEgress as <b t-out="identity"/></small>
+            </div>
+            <t t-foreach="users" t-as="u">
+                <form method="post" action="/ne/login" class="mb-2">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="uid" t-att-value="u.id"/>
+                    <input type="hidden" name="redirect" t-att-value="redirect"/>
+                    <button type="submit" t-attf-class="btn w-100 text-start d-flex align-items-center gap-2 #{'btn-primary' if u.id == current else 'btn-outline-secondary'}">
+                        <img t-att-src="'/web/image/res.users/%s/avatar_128' % u.id" class="rounded" width="32" height="32" alt=""/>
+                        <span class="d-flex flex-column">
+                            <span t-out="u.name"/>
+                            <small t-attf-class="#{'' if u.id == current else 'text-muted'}" t-out="u.login"/>
+                        </span>
+                        <span t-if="u.id == current" class="ms-auto small">current</span>
+                    </button>
+                </form>
+            </t>
+            <div class="text-center mt-3">
+                <a href="/web/login?password_login=1" class="small text-muted">Sign in with a password instead</a>
+            </div>
+        </t>
+    </template>
+
+    <record id="view_ne_identity_list" model="ir.ui.view">
+        <field name="name">ne.identity.list</field>
+        <field name="model">ne.identity</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="user_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ne_identity" model="ir.actions.act_window">
+        <field name="name">NullEgress Sign-in</field>
+        <field name="res_model">ne.identity</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Map a NullEgress user to the Odoo accounts they may use</p>
+            <p>Users listed here sign in to Odoo through NullEgress without a password. With more than one account they get an account picker and a "Switch account" menu entry.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ne_identity" name="NullEgress Sign-in" parent="base.menu_users" action="action_ne_identity" sequence="40"/>
+
+    <record id="view_users_form_ne_identity" model="ir.ui.view">
+        <field name="name">res.users.form.ne_identity</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[field[@name='partner_id']]" position="inside">
+                <field name="ne_identity_ids" widget="many2many_tags" groups="base.group_system" options="{'no_create': False}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

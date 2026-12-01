@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ne_identity_system,ne.identity system,model_ne_identity,base.group_system,1,1,1,1
+access_ne_sso_nonce_system,ne.sso.nonce system,model_ne_sso_nonce,base.group_system,1,0,0,0

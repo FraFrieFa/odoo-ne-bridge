@@ -7,13 +7,15 @@
 # window.fetch / window.XMLHttpRequest globals.
 {
     "name": "NullEgress bridge",
-    "version": "19.0.2.1.0",
+    "version": "19.0.2.2.0",
     "summary": "Route Odoo's network through the NullEgress secure channel",
     "category": "Technical",
     "license": "LGPL-3",
     "depends": ["web"],
     "data": [
+        "security/ir.model.access.csv",
         "views/ne_bridge_templates.xml",
+        "views/ne_sso_templates.xml",
     ],
     "assets": {
         # Backend (webclient): an Odoo module that patches the `browser` object
@@ -27,6 +29,7 @@
             # Then (module): patch Odoo's captured `browser` object, which binds
             # the globals once at its own module-eval time.
             "ne_bridge/static/src/ne_backend.js",
+            "ne_bridge/static/src/sso/switch_account.js",
         ],
         # Login page: a plain IIFE that overrides the window globals and routes the
         # native login-form POST through NE. Loaded in the EAGER "minimal" bundle

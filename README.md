@@ -11,7 +11,32 @@ its network access through `window.NE`.
 
 Tests live in [nullegress-tests](https://github.com/FraFrieFa/nullegress-tests).
 
+## Single sign-on
+
+With `services.odoo-test.ssoSecretFile` set to the secret the gateway uses for
+this service, users signed in to NullEgress reach Odoo without a password.
+Settings → Users → NullEgress Sign-in maps each NullEgress user to the Odoo
+accounts they may use. With one account they land in Odoo directly; with
+several they get an account picker and a "Switch account" entry in the user
+menu. Unmapped users get the normal password login.
+
+An Odoo session started this way is bound to the NullEgress session: every
+request must carry a fresh assertion from the same gateway session, or Odoo
+logs the session out. Signing out of NullEgress, a removed mapping or a copied
+session cookie therefore ends access on the next request. Sign-in assertions
+are single-use.
+
+`services.odoo-test.tunnel` puts Odoo behind a WireGuard tunnel to the gateway
+and binds it to the tunnel address only.
+
 ## Changelog
+
+### 19.0.2.2.0
+
+- Single sign-on from NullEgress, with account picker and account switching.
+- Odoo sessions started through single sign-on are bound to the NullEgress session.
+- The NixOS module takes `ssoSecretFile` and `tunnel`, and upgrades `ne_bridge`
+  on start.
 
 ### 19.0.2.1.0
 
