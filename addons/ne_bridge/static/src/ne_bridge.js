@@ -63,13 +63,26 @@
     // IndexedDB.open throws synchronously on the opaque sandbox origin, which
     // bypasses Odoo's own onerror fallback. Report the failure asynchronously
     // instead so Odoo degrades to its no-cache path.
+    var IDB_DISABLED = "__ne_idb_disabled__";
     function failedRequest() {
-        var request = { result: undefined, error: new DOMException("IndexedDB is disabled under NullEgress", "SecurityError"), onsuccess: null, onerror: null, onupgradeneeded: null, onblocked: null };
+        var error = new DOMException("IndexedDB is disabled under NullEgress", "SecurityError");
+        error[IDB_DISABLED] = true;
+        var request = { result: undefined, error: error, onsuccess: null, onerror: null, onupgradeneeded: null, onblocked: null };
         setTimeout(function () {
-            if (typeof request.onerror === "function") { request.onerror({ target: request, type: "error" }); }
+            if (typeof request.onerror === "function") {
+                var event = { target: request, type: "error" };
+                event[IDB_DISABLED] = true;
+                request.onerror(event);
+            }
         }, 0);
         return request;
     }
+    window.addEventListener("unhandledrejection", function (ev) {
+        if (ev.reason && ev.reason[IDB_DISABLED]) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+        }
+    });
     var inertIDB = {
         open: failedRequest,
         deleteDatabase: failedRequest,
@@ -77,6 +90,17 @@
         cmp: function (a, b) { return a < b ? -1 : a > b ? 1 : 0; },
     };
     try { Object.defineProperty(window, "indexedDB", { value: inertIDB, configurable: true, writable: true }); } catch (e) {}
+
+    // Odoo 19 probes storage usage while starting its RPC cache. The opaque
+    // sandbox has no persistent storage; the native estimate() rejects here.
+    try {
+        if (navigator.storage) {
+            Object.defineProperty(navigator.storage, "estimate", {
+                value: function () { return Promise.resolve({ usage: 0, quota: 0 }); },
+                configurable: true,
+            });
+        }
+    } catch (e) {}
 
     const memoryStorage = () => {
       const storage = {};
@@ -376,11 +400,17 @@
     }
     function fixStyle(style) {
         if (style.__neInlined) { return; }
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", function () { fixStyle(style); }, { once: true });
+            return;
+        }
         style.__neInlined = true;
         var css = style.textContent;
         if (!cssUrl.test(css)) { return; }
         cssUrl.lastIndex = 0;
-        inlineCss(css).then(function (fixed) { style.textContent = fixed; });
+        inlineCss(css).then(function (fixed) {
+            if (style.textContent === css) { style.textContent = fixed; }
+        });
     }
     document.querySelectorAll("style").forEach(fixStyle);
     new MutationObserver(function (records) {
